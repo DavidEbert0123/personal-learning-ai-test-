@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142443">
+<title>Personal Learning AI – Avatar-Prototyp</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5fb;color:#17243c;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:#142443;color:white;padding:16px 20px;font-weight:800}main{max-width:980px;margin:22px auto;padding:0 14px;display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
+.card{background:white;border:1px solid #e1e7f0;border-radius:18px;padding:18px;box-shadow:0 10px 28px #1424430c}
+.stage{min-height:440px;border-radius:16px;background:radial-gradient(circle at 50% 30%,#526da8,#172847 72%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;overflow:hidden}
+.person{height:270px;width:210px;position:relative;display:flex;justify-content:center}
+.halo{position:absolute;width:220px;height:220px;border-radius:50%;background:#a9bdff22;top:15px}
+.body{position:absolute;bottom:0;width:190px;height:112px;border-radius:90px 90px 20px 20px;background:linear-gradient(135deg,#6686d1,#263e72);z-index:1}
+.neck{position:absolute;top:184px;width:48px;height:48px;background:#d7a486;border-radius:0 0 15px 15px;z-index:2}
+.head{position:absolute;top:35px;width:136px;height:166px;border-radius:48% 48% 46% 46%;background:linear-gradient(145deg,#f3c9a9,#c88e70);z-index:3;box-shadow:inset -10px -8px 18px #8e574333}
+.hair{position:absolute;top:22px;width:148px;height:94px;border-radius:60% 60% 30% 25%;background:#493329;z-index:4}
+.male .hair{height:57px;width:142px;top:25px;border-radius:60% 60% 25% 25%}
+.eyes{position:absolute;top:100px;left:55px;right:55px;display:flex;justify-content:space-between;z-index:5}
+.eyes i{width:11px;height:7px;border-radius:50%;background:#35251f;animation:blink 5s infinite}
+.mouth{position:absolute;top:145px;left:94px;width:23px;height:7px;border-radius:0 0 18px 18px;background:#8e4849;z-index:5}
+.talking .mouth{animation:talk .22s infinite alternate}
+@keyframes blink{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.12)}}
+@keyframes talk{from{height:4px}to{height:17px}}
+.name{font-size:20px;font-weight:750;margin-top:8px}.sub{font-size:12px;color:#dbe4ff}
+label{display:block;font-weight:700;font-size:13px;margin:14px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #d6deea;border-radius:10px;font:inherit;background:white}
+textarea{min-height:88px;resize:vertical}
+.row{display:flex;gap:8px}.choice,button{border:0;border-radius:10px;padding:11px 14px;font:inherit;font-weight:700;cursor:pointer}
+.choice{background:#f1f4fa;color:#253653;flex:1}.choice.active{background:#e8efff;color:#3159d7;outline:2px solid #4169e8}
+.primary{background:#4169e8;color:white}.secondary{background:#edf1f8;color:#273650}
+.note{font-size:12px;color:#68758a;margin-top:12px}
+@media(max-width:700px){main{grid-template-columns:1fr;margin:12px auto}.stage{min-height:370px}}
+</style>
+</head>
+<body>
+<header>✦ Personal Learning AI · Avatar-Prototyp</header>
+<main>
+<section class="card">
+ <div class="stage" id="stage">
+  <div class="person" id="person"><div class="halo"></div><div class="body"></div><div class="neck"></div><div class="head"></div><div class="hair"></div><div class="eyes"><i></i><i></i></div><div class="mouth"></div></div>
+  <div class="name" id="shownName">Mira</div><div class="sub">Dein persönlicher Lernbegleiter · Demo-Avatar</div>
+ </div>
+ <p class="note">Dies ist eine animierte Design-Demo, noch kein fotorealistischer Echtzeit-Avatar. Beim Vorlesen bewegt sich der Mund als einfache Animation.</p>
+</section>
+<section class="card">
+ <h2>Gestalte deinen Avatar</h2>
+ <label>Erscheinungsbild</label>
+ <div class="row"><button class="choice active" id="female">♀ Weiblich</button><button class="choice" id="male">♂ Männlich</button></div>
+ <label for="avatarName">Name</label><input id="avatarName" value="Mira" maxlength="24">
+ <label for="voice">Stimme</label><select id="voice"><option value="female">Weibliche Stimme</option><option value="male">Männliche Stimme</option><option value="default">Standardstimme</option></select>
+ <label for="rate">Sprechtempo</label><select id="rate"><option value=".85">Ruhig</option><option value="1" selected>Normal</option><option value="1.15">Zügig</option></select>
+ <button class="primary" id="save" style="width:100%;margin-top:14px">Auswahl speichern</button>
+ <hr style="border:0;border-top:1px solid #e5eaf2;margin:20px 0">
+ <h3>Stimme testen</h3>
+ <label for="text">Was soll dein Avatar sagen?</label><textarea id="text">Hallo! Ich freue mich, dich beim Lernen zu begleiten.</textarea>
+ <div class="row" style="margin-top:10px"><button class="primary" id="speak">▶ Vorlesen</button><button class="secondary" id="stop">Stopp</button></div>
+ <p class="note" id="status">Die Sprachausgabe nutzt die auf deinem Gerät verfügbaren Stimmen.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let gender='female';
+function apply(){ $('person').className='person '+(gender==='male'?'male':'');$('female').classList.toggle('active',gender==='female');$('male').classList.toggle('active',gender==='male');$('shownName').textContent=$('avatarName').value.trim()||'Lernbegleiter';}
+$('female').onclick=()=>{gender='female';apply()};$('male').onclick=()=>{gender='male';apply()};
+$('avatarName').oninput=apply;
+$('save').onclick=()=>{localStorage.setItem('plai_avatar_demo',JSON.stringify({gender,name:$('avatarName').value,voice:$('voice').value,rate:$('rate').value}));apply();$('status').textContent='Avatar-Auswahl wurde auf diesem Gerät gespeichert.'};
+try{const p=JSON.parse(localStorage.getItem('plai_avatar_demo'));if(p){gender=p.gender||'female';$('avatarName').value=p.name||'Mira';$('voice').value=p.voice||'female';$('rate').value=p.rate||'1';}}catch(e){}apply();
+$('speak').onclick=()=>{const t=$('text').value.trim();if(!t)return;if(!('speechSynthesis'in window)){ $('status').textContent='Sprachausgabe wird von diesem Browser nicht unterstützt.';return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=Number($('rate').value);const vs=speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang));if(vs.length){let v=vs[0];if($('voice').value==='female')v=vs.find(x=>/female|anna|katja|petra|helena/i.test(x.name))||v;if($('voice').value==='male')v=vs.find(x=>/male|markus|daniel|hans/i.test(x.name))||v;u.voice=v;} $('stage').classList.add('talking');u.onend=()=> $('stage').classList.remove('talking');u.onerror=()=> $('stage').classList.remove('talking');speechSynthesis.speak(u);};
+$('stop').onclick=()=>{if('speechSynthesis'in window)speechSynthesis.cancel();$('stage').classList.remove('talking');};
+</script>
+</body></html>
